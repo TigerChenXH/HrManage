@@ -1,0 +1,324 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- 页面标题 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'employees:list' %}">员工管理</a></li>
+                            {% if employee %}
+                            <li class="breadcrumb-item"><a href="{% url 'employees:detail' employee.pk %}">{{ employee.full_name }}</a></li>
+                            <li class="breadcrumb-item active">编辑</li>
+                            {% else %}
+                            <li class="breadcrumb-item active">新建员工</li>
+                            {% endif %}
+                        </ol>
+                    </nav>
+                    <h2><i class="fas fa-user-edit me-2"></i>{{ title }}</h2>
+                </div>
+                <div>
+                    <a href="{% if employee %}{% url 'employees:detail' employee.pk %}{% else %}{% url 'employees:list' %}{% endif %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> 返回
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-user-cog me-2"></i>员工信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" novalidate>
+                                {% csrf_token %}
+                                
+                                <!-- 账号信息 -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2 mb-3">
+                                            <i class="fas fa-user-circle me-2"></i>账号信息
+                                        </h6>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.username.id_for_label }}" class="form-label">
+                                                用户名 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.username }}
+                                            {% if form.username.errors %}
+                                                <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.email.id_for_label }}" class="form-label">邮箱</label>
+                                            {{ form.email }}
+                                            {% if form.email.errors %}
+                                                <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                                密码 {% if not employee %}<span class="text-danger">*</span>{% endif %}
+                                            </label>
+                                            {{ form.password1 }}
+                                            {% if form.password1.errors %}
+                                                <div class="text-danger small">{{ form.password1.errors.0 }}</div>
+                                            {% endif %}
+                                            {% if employee %}
+                                                <div class="form-text">留空则不修改密码</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                                确认密码 {% if not employee %}<span class="text-danger">*</span>{% endif %}
+                                            </label>
+                                            {{ form.password2 }}
+                                            {% if form.password2.errors %}
+                                                <div class="text-danger small">{{ form.password2.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 基本信息 -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2 mb-3">
+                                            <i class="fas fa-id-card me-2"></i>基本信息
+                                        </h6>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                                姓 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.first_name }}
+                                            {% if form.first_name.errors %}
+                                                <div class="text-danger small">{{ form.first_name.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                                名 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.last_name }}
+                                            {% if form.last_name.errors %}
+                                                <div class="text-danger small">{{ form.last_name.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.employee_id.id_for_label }}" class="form-label">
+                                                工号 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.employee_id }}
+                                            {% if form.employee_id.errors %}
+                                                <div class="text-danger small">{{ form.employee_id.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.gender.id_for_label }}" class="form-label">
+                                                性别 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.gender }}
+                                            {% if form.gender.errors %}
+                                                <div class="text-danger small">{{ form.gender.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.phone.id_for_label }}" class="form-label">手机号码</label>
+                                            {{ form.phone }}
+                                            {% if form.phone.errors %}
+                                                <div class="text-danger small">{{ form.phone.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.id_card.id_for_label }}" class="form-label">身份证号</label>
+                                            {{ form.id_card }}
+                                            {% if form.id_card.errors %}
+                                                <div class="text-danger small">{{ form.id_card.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.birth_date.id_for_label }}" class="form-label">出生日期</label>
+                                            {{ form.birth_date }}
+                                            {% if form.birth_date.errors %}
+                                                <div class="text-danger small">{{ form.birth_date.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.education.id_for_label }}" class="form-label">学历</label>
+                                            {{ form.education }}
+                                            {% if form.education.errors %}
+                                                <div class="text-danger small">{{ form.education.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="mb-3">
+                                            <label for="{{ form.address.id_for_label }}" class="form-label">地址</label>
+                                            {{ form.address }}
+                                            {% if form.address.errors %}
+                                                <div class="text-danger small">{{ form.address.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 工作信息 -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2 mb-3">
+                                            <i class="fas fa-briefcase me-2"></i>工作信息
+                                        </h6>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.department.id_for_label }}" class="form-label">
+                                                部门 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.department }}
+                                            {% if form.department.errors %}
+                                                <div class="text-danger small">{{ form.department.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.position.id_for_label }}" class="form-label">
+                                                职位 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.position }}
+                                            {% if form.position.errors %}
+                                                <div class="text-danger small">{{ form.position.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.level.id_for_label }}" class="form-label">职级</label>
+                                            {{ form.level }}
+                                            {% if form.level.errors %}
+                                                <div class="text-danger small">{{ form.level.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.manager.id_for_label }}" class="form-label">直属上级</label>
+                                            {{ form.manager }}
+                                            {% if form.manager.errors %}
+                                                <div class="text-danger small">{{ form.manager.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.hire_date.id_for_label }}" class="form-label">
+                                                入职日期 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.hire_date }}
+                                            {% if form.hire_date.errors %}
+                                                <div class="text-danger small">{{ form.hire_date.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.probation_end_date.id_for_label }}" class="form-label">试用期结束日期</label>
+                                            {{ form.probation_end_date }}
+                                            {% if form.probation_end_date.errors %}
+                                                <div class="text-danger small">{{ form.probation_end_date.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 薪资信息 -->
+                                <div class="row mb-4">
+                                    <div class="col-12">
+                                        <h6 class="border-bottom pb-2 mb-3">
+                                            <i class="fas fa-money-bill-wave me-2"></i>薪资信息
+                                        </h6>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.base_salary.id_for_label }}" class="form-label">
+                                                基本工资 <span class="text-danger">*</span>
+                                            </label>
+                                            {{ form.base_salary }}
+                                            {% if form.base_salary.errors %}
+                                                <div class="text-danger small">{{ form.base_salary.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.allowance.id_for_label }}" class="form-label">津贴补助</label>
+                                            {{ form.allowance }}
+                                            {% if form.allowance.errors %}
+                                                <div class="text-danger small">{{ form.allowance.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ form.bonus.id_for_label }}" class="form-label">奖金</label>
+                                            {{ form.bonus }}
+                                            {% if form.bonus.errors %}
+                                                <div class="text-danger small">{{ form.bonus.errors.0 }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 按钮 -->
+                                <div class="row">
+                                    <div class="col-12">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a href="{% if employee %}{% url 'employees:detail' employee.pk %}{% else %}{% url 'employees:list' %}{% endif %}" 
+                                               class="btn btn-secondary">
+                                                <i class="fas fa-times"></i> 取消
+                                            </a>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save"></i> {{ submit_text }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

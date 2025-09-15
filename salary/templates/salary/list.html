@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}薪资记录{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-money-bill-wave me-2"></i>薪资记录</h2>
+            
+            <!-- 操作按钮 -->
+            <div class="mb-3">
+                <a href="{% url 'salary:record_create' %}" class="btn btn-success me-2">
+                    <i class="fas fa-plus"></i> 新增薪资记录
+                </a>
+                <a href="{% url 'salary:period_create' %}" class="btn btn-info me-2">
+                    <i class="fas fa-calendar"></i> 创建工资周期
+                </a>
+                <a href="{% url 'salary:adjustments' %}" class="btn btn-warning">
+                    <i class="fas fa-chart-line"></i> 薪资调整
+                </a>
+            </div>
+            
+            <!-- 搜索表单 -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-search me-2"></i>搜索筛选</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <!-- 员工选择 -->
+                        <div class="col-md-3">
+                            {{ form.employee.label_tag }}
+                            {{ form.employee }}
+                        </div>
+                        
+                        <!-- 工资周期 -->
+                        <div class="col-md-3">
+                            {{ form.payroll_period.label_tag }}
+                            {{ form.payroll_period }}
+                        </div>
+                        
+                        <!-- 计算状态 -->
+                        <div class="col-md-3">
+                            {{ form.is_calculated.label_tag }}
+                            {{ form.is_calculated }}
+                        </div>
+                        
+                        <!-- 发放状态 -->
+                        <div class="col-md-3">
+                            {{ form.is_paid.label_tag }}
+                            {{ form.is_paid }}
+                        </div>
+                        
+                        <!-- 操作按钮 -->
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search"></i> 查询
+                            </button>
+                            <a href="{% url 'salary:list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-undo"></i> 重置
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- 薪资记录列表 -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>薪资记录列表</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>员工</th>
+                                    <th>部门</th>
+                                    <th>工资周期</th>
+                                    <th>基本工资</th>
+                                    <th>应发工资</th>
+                                    <th>实发工资</th>
+                                    <th>计算状态</th>
+                                    <th>发放状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if page_obj %}
+                                    {% for record in page_obj %}
+                                    <tr>
+                                        <td>{{ record.employee.user.get_full_name|default:record.employee.user.username }}</td>
+                                        <td>{{ record.employee.department.name|default:"未分配" }}</td>
+                                        <td>{{ record.payroll_period.name }}</td>
+                                        <td>¥{{ record.base_salary|floatformat:2 }}</td>
+                                        <td>¥{{ record.gross_salary|floatformat:2 }}</td>
+                                        <td>¥{{ record.net_salary|floatformat:2 }}</td>
+                                        <td>
+                                            {% if record.is_calculated %}
+                                                <span class="badge bg-success">已计算</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">未计算</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if record.is_paid %}
+                                                <span class="badge bg-primary">已发放</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">未发放</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if not record.is_calculated %}
+                                            <a href="{% url 'salary:record_calculate' record.pk %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-calculator"></i> 计算
+                                            </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            暂无薪资记录
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="9" class="text-center text-muted py-4">
+                                            暂无薪资记录
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="薪资记录分页">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1{% if query_params %}&{{ query_params }}{% endif %}">首页</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query_params %}&{{ query_params }}{% endif %}">上一页</a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    第 {{ page_obj.number }} 页 / 共 {{ page_obj.paginator.num_pages }} 页
+                                </span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query_params %}&{{ query_params }}{% endif %}">下一页</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query_params %}&{{ query_params }}{% endif %}">末页</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    
+                    <!-- 页面统计信息 -->
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">
+                            显示第 {{ page_obj.start_index }} - {{ page_obj.end_index }} 条，共 {{ page_obj.paginator.count }} 条记录
+                        </small>
+                        <small class="text-muted">
+                            每页显示 20 条记录
+                        </small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

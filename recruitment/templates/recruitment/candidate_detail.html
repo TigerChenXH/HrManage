@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}候选人详情 - {{ candidate.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-user me-2"></i>候选人详情</h2>
+            
+            <!-- 候选人基本信息 -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>基本信息</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>姓名：</strong>{{ candidate.name }}</p>
+                            <p><strong>邮箱：</strong>{{ candidate.email }}</p>
+                            <p><strong>手机：</strong>{{ candidate.phone }}</p>
+                            {% if candidate.gender %}
+                                <p><strong>性别：</strong>{{ candidate.get_gender_display }}</p>
+                            {% endif %}
+                            {% if candidate.age %}
+                                <p><strong>年龄：</strong>{{ candidate.age }}岁</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {% if candidate.education %}
+                                <p><strong>学历：</strong>{{ candidate.education }}</p>
+                            {% endif %}
+                            {% if candidate.school %}
+                                <p><strong>毕业院校：</strong>{{ candidate.school }}</p>
+                            {% endif %}
+                            {% if candidate.major %}
+                                <p><strong>专业：</strong>{{ candidate.major }}</p>
+                            {% endif %}
+                            <p><strong>工作年限：</strong>{{ candidate.experience_years }}年</p>
+                        </div>
+                    </div>
+                    
+                    {% if candidate.current_company or candidate.current_position %}
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            {% if candidate.current_company %}
+                                <p><strong>当前公司：</strong>{{ candidate.current_company }}</p>
+                            {% endif %}
+                            {% if candidate.current_position %}
+                                <p><strong>当前职位：</strong>{{ candidate.current_position }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {% if candidate.expected_salary %}
+                                <p><strong>期望薪资：</strong>{{ candidate.expected_salary }}元</p>
+                            {% endif %}
+                            {% if candidate.address %}
+                                <p><strong>居住地址：</strong>{{ candidate.address }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if candidate.skills %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>技能特长：</strong></p>
+                            <div class="bg-light p-3 rounded">
+                                {{ candidate.skills|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if candidate.self_introduction %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>自我介绍：</strong></p>
+                            <div class="bg-light p-3 rounded">
+                                {{ candidate.self_introduction|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if candidate.resume_file %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <p><strong>简历文件：</strong>
+                                <a href="{{ candidate.resume_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-download"></i> 下载简历
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 求职申请历史 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>求职申请历史</h5>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>申请职位</th>
+                                    <th>所属部门</th>
+                                    <th>申请时间</th>
+                                    <th>状态</th>
+                                    <th>简历评分</th>
+                                    <th>面试评分</th>
+                                    <th>综合评分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application in applications %}
+                                <tr>
+                                    <td>{{ application.position.title }}</td>
+                                    <td>{{ application.position.department.name }}</td>
+                                    <td>{{ application.applied_date|date:"Y-m-d H:i" }}</td>
+                                    <td>
+                                        {% if application.status == 'SUBMITTED' %}
+                                            <span class="badge bg-primary">已提交</span>
+                                        {% elif application.status == 'SCREENING' %}
+                                            <span class="badge bg-warning">筛选中</span>
+                                        {% elif application.status == 'INTERVIEW_SCHEDULED' %}
+                                            <span class="badge bg-info">面试安排</span>
+                                        {% elif application.status == 'INTERVIEWED' %}
+                                            <span class="badge bg-secondary">已面试</span>
+                                        {% elif application.status == 'OFFER_SENT' %}
+                                            <span class="badge bg-success">已发送Offer</span>
+                                        {% elif application.status == 'HIRED' %}
+                                            <span class="badge bg-success">已录用</span>
+                                        {% elif application.status == 'REJECTED' %}
+                                            <span class="badge bg-danger">已拒绝</span>
+                                        {% elif application.status == 'WITHDRAWN' %}
+                                            <span class="badge bg-dark">已撤回</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if application.resume_score %}
+                                            <span class="badge bg-{% if application.resume_score >= 8 %}success{% elif application.resume_score >= 6 %}warning{% else %}danger{% endif %}">
+                                                {{ application.resume_score }}/10
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if application.interview_score %}
+                                            <span class="badge bg-{% if application.interview_score >= 8 %}success{% elif application.interview_score >= 6 %}warning{% else %}danger{% endif %}">
+                                                {{ application.interview_score }}/10
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if application.overall_score %}
+                                            <span class="badge bg-{% if application.overall_score >= 8 %}success{% elif application.overall_score >= 6 %}warning{% else %}danger{% endif %}">
+                                                {{ application.overall_score }}/10
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">该候选人暂无求职申请记录</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="mt-3 mb-3">
+                <a href="{% url 'recruitment:candidates' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> 返回候选人列表
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

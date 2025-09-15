@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"职位信息" }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-briefcase me-2"></i>{{ title|default:"职位信息" }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>职位发布说明</h6>
+                        <p class="mb-0">请填写完整的职位信息，带*号的为必填项。职位发布后可在招聘页面展示。</p>
+                    </div>
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 基本信息 -->
+                        <h6 class="mb-3 text-primary"><i class="fas fa-info-circle me-2"></i>基本信息</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.title.label_tag }}
+                                    {{ form.title }}
+                                    {% if form.title.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.title.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.code.label_tag }}
+                                    {{ form.code }}
+                                    <div class="form-text">职位唯一编码</div>
+                                    {% if form.code.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.code.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.department.label_tag }}
+                                    {{ form.department }}
+                                    {% if form.department.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.department.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.hiring_manager.label_tag }}
+                                    {{ form.hiring_manager }}
+                                    {% if form.hiring_manager.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.hiring_manager.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 职位描述 -->
+                        <h6 class="mb-3 text-primary mt-4"><i class="fas fa-edit me-2"></i>职位描述</h6>
+                        <div class="mb-3">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.requirements.label_tag }}
+                            {{ form.requirements }}
+                            {% if form.requirements.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.requirements.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.responsibilities.label_tag }}
+                            {{ form.responsibilities }}
+                            {% if form.responsibilities.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.responsibilities.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.benefits.label_tag }}
+                            {{ form.benefits }}
+                            {% if form.benefits.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.benefits.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 招聘要求 -->
+                        <h6 class="mb-3 text-primary mt-4"><i class="fas fa-user-graduate me-2"></i>招聘要求</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.experience_required.label_tag }}
+                                    {{ form.experience_required }}
+                                    {% if form.experience_required.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.experience_required.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.education_required.label_tag }}
+                                    {{ form.education_required }}
+                                    {% if form.education_required.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.education_required.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.salary_min.label_tag }}
+                                    <div class="input-group">
+                                        {{ form.salary_min }}
+                                        <span class="input-group-text">元</span>
+                                    </div>
+                                    {% if form.salary_min.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.salary_min.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.salary_max.label_tag }}
+                                    <div class="input-group">
+                                        {{ form.salary_max }}
+                                        <span class="input-group-text">元</span>
+                                    </div>
+                                    {% if form.salary_max.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.salary_max.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他信息 -->
+                        <h6 class="mb-3 text-primary mt-4"><i class="fas fa-cog me-2"></i>其他信息</h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.headcount.label_tag }}
+                                    {{ form.headcount }}
+                                    {% if form.headcount.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.headcount.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.location.label_tag }}
+                                    {{ form.location }}
+                                    {% if form.location.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.location.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.job_type.label_tag }}
+                                    {{ form.job_type }}
+                                    {% if form.job_type.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.job_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.priority.label_tag }}
+                                    {{ form.priority }}
+                                    {% if form.priority.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.priority.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.deadline.label_tag }}
+                            {{ form.deadline }}
+                            <div class="form-text">招聘截止日期</div>
+                            {% if form.deadline.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.deadline.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 全局表单错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'recruitment:positions' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> 保存职位
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 表单验证
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

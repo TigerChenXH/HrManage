@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}薪资统计{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-bar me-2"></i>薪资统计</h2>
+            
+            <!-- 月度统计概览 -->
+            {% if current_period %}
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ month_stats.total_employees }}</h5>
+                            <p class="card-text">总员工数</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">{{ month_stats.calculated_count }}</h5>
+                            <p class="card-text">已计算</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">¥{{ month_stats.total_gross|floatformat:2 }}</h5>
+                            <p class="card-text">应发总额</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning">¥{{ month_stats.total_net|floatformat:2 }}</h5>
+                            <p class="card-text">实发总额</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- 部门薪资统计 -->
+            {% if dept_stats %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-building me-2"></i>部门薪资统计</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>部门</th>
+                                    <th>员工数</th>
+                                    <th>应发总额</th>
+                                    <th>实发总额</th>
+                                    <th>平均应发</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in dept_stats %}
+                                <tr>
+                                    <td>{{ dept.name }}</td>
+                                    <td>{{ dept.employee_count }}</td>
+                                    <td>¥{{ dept.total_gross|floatformat:2 }}</td>
+                                    <td>¥{{ dept.total_net|floatformat:2 }}</td>
+                                    <td>¥{{ dept.avg_gross|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- 月度趋势图 -->
+            {% if monthly_trends %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-line-chart me-2"></i>薪资趋势（最近6个月）</h5>
+                </div>
+                <div class="card-body">
+                    <div id="salaryTrend" style="height: 400px;"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if monthly_trends %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>
+// 薪资趋势图
+var salaryChart = echarts.init(document.getElementById('salaryTrend'));
+
+var salaryOption = {
+    title: {
+        text: '薪资发放趋势'
+    },
+    tooltip: {
+        trigger: 'axis'
+    },
+    legend: {
+        data: ['应发工资', '实发工资']
+    },
+    xAxis: {
+        type: 'category',
+        data: [
+            {% for trend in monthly_trends %}
+            '{{ trend.month }}'{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    },
+    yAxis: {
+        type: 'value',
+        axisLabel: {
+            formatter: '¥{value}'
+        }
+    },
+    series: [
+        {
+            name: '应发工资',
+            type: 'line',
+            data: [
+                {% for trend in monthly_trends %}
+                {{ trend.total_gross }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        },
+        {
+            name: '实发工资',
+            type: 'line',
+            data: [
+                {% for trend in monthly_trends %}
+                {{ trend.total_net }}{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ]
+        }
+    ]
+};
+
+salaryChart.setOption(salaryOption);
+
+// 响应式
+window.addEventListener('resize', function() {
+    salaryChart.resize();
+});
+</script>
+{% endif %}
+{% endblock %}

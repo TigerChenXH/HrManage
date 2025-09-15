@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}招聘统计{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-bar me-2"></i>招聘统计</h2>
+            
+            <!-- 统计概览 -->
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="card text-white bg-primary">
+                        <div class="card-header">
+                            <i class="fas fa-briefcase me-2"></i>职位总数
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ stats.total_positions }}</h4>
+                            <p class="card-text">活跃职位: {{ stats.active_positions }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-success">
+                        <div class="card-header">
+                            <i class="fas fa-users me-2"></i>候选人总数
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ stats.total_candidates }}</h4>
+                            <p class="card-text">活跃求职者</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-info">
+                        <div class="card-header">
+                            <i class="fas fa-file-alt me-2"></i>申请总数
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ stats.total_applications }}</h4>
+                            <p class="card-text">待处理: {{ stats.pending_applications }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-white bg-warning">
+                        <div class="card-header">
+                            <i class="fas fa-calendar-alt me-2"></i>面试安排
+                        </div>
+                        <div class="card-body">
+                            <h4 class="card-title">{{ stats.scheduled_interviews }}</h4>
+                            <p class="card-text">Offer待发: {{ stats.pending_offers }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 部门招聘统计 -->
+            {% if dept_stats %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-building me-2"></i>部门招聘统计</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>部门</th>
+                                            <th>职位数</th>
+                                            <th>活跃职位</th>
+                                            <th>申请数</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for dept in dept_stats %}
+                                        <tr>
+                                            <td>{{ dept.name }}</td>
+                                            <td>{{ dept.positions }}</td>
+                                            <td>{{ dept.active_positions }}</td>
+                                            <td>{{ dept.applications }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div id="deptChart" style="height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- 招聘漏斗图 -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-filter me-2"></i>招聘漏斗</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="funnelChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-pie-chart me-2"></i>申请状态分布</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="statusChart" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 部门招聘统计图表
+    {% if dept_stats %}
+    var deptChart = echarts.init(document.getElementById('deptChart'));
+    var deptOption = {
+        title: {
+            text: '部门职位分布',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'item'
+        },
+        series: [{
+            type: 'pie',
+            radius: '70%',
+            data: [
+                {% for dept in dept_stats %}
+                { value: {{ dept.positions }}, name: '{{ dept.name }}' }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            emphasis: {
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+            }
+        }]
+    };
+    deptChart.setOption(deptOption);
+    {% endif %}
+    
+    // 招聘漏斗图
+    var funnelChart = echarts.init(document.getElementById('funnelChart'));
+    var funnelOption = {
+        title: {
+            text: '招聘转化漏斗',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'item',
+            formatter: "{a} <br/>{b} : {c}"
+        },
+        series: [{
+            name: '招聘流程',
+            type: 'funnel',
+            left: '10%',
+            top: 60,
+            bottom: 60,
+            width: '80%',
+            min: 0,
+            max: {{ stats.total_applications }},
+            minSize: '30%',
+            maxSize: '100%',
+            sort: 'descending',
+            gap: 2,
+            label: {
+                show: true,
+                position: 'inside'
+            },
+            data: [
+                { value: {{ stats.total_applications }}, name: '投递简历' },
+                { value: Math.round({{ stats.total_applications }} * 0.7), name: '简历筛选' },
+                { value: {{ stats.scheduled_interviews }}, name: '面试安排' },
+                { value: Math.round({{ stats.scheduled_interviews }} * 0.6), name: '面试通过' },
+                { value: {{ stats.pending_offers }}, name: 'Offer发送' }
+            ]
+        }]
+    };
+    funnelChart.setOption(funnelOption);
+    
+    // 申请状态分布图
+    var statusChart = echarts.init(document.getElementById('statusChart'));
+    var statusOption = {
+        title: {
+            text: '申请状态分布',
+            left: 'center'
+        },
+        tooltip: {
+            trigger: 'item'
+        },
+        series: [{
+            type: 'pie',
+            radius: ['40%', '70%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: false,
+                position: 'center'
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontSize: '16',
+                    fontWeight: 'bold'
+                }
+            },
+            labelLine: {
+                show: false
+            },
+            data: [
+                { value: {{ stats.pending_applications }}, name: '待处理' },
+                { value: {{ stats.scheduled_interviews }}, name: '面试中' },
+                { value: {{ stats.pending_offers }}, name: 'Offer阶段' },
+                { value: Math.round({{ stats.total_applications }} * 0.2), name: '已完成' }
+            ]
+        }]
+    };
+    statusChart.setOption(statusOption);
+    
+    // 响应式处理
+    window.addEventListener('resize', function() {
+        {% if dept_stats %}
+        deptChart.resize();
+        {% endif %}
+        funnelChart.resize();
+        statusChart.resize();
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ department.name }} - 部门详情{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- 面包屑导航 -->
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'departments:list' %}">部门管理</a></li>
+                    <li class="breadcrumb-item active">{{ department.name }}</li>
+                </ol>
+            </nav>
+
+            <!-- 部门基本信息 -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-building me-2"></i>{{ department.name }}
+                        <span class="badge bg-primary ms-2">{{ department.code }}</span>
+                    </h4>
+                    <div>
+                        <a href="{% url 'departments:edit' department.pk %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <a href="{% url 'departments:list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="120">部门名称：</td>
+                                    <td>{{ department.name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">部门编码：</td>
+                                    <td><code>{{ department.code }}</code></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">上级部门：</td>
+                                    <td>
+                                        {% if department.parent %}
+                                            <a href="{% url 'departments:detail' department.parent.pk %}">
+                                                {{ department.parent.name }}
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">无</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">部门负责人：</td>
+                                    <td>
+                                        {% if department.manager %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-user-tie"></i> {{ department.manager.get_full_name }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">未设置</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">创建时间：</td>
+                                    <td>{{ department.created_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td class="fw-bold" width="120">联系电话：</td>
+                                    <td>{{ department.phone|default:"未设置" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">部门邮箱：</td>
+                                    <td>
+                                        {% if department.email %}
+                                            <a href="mailto:{{ department.email }}">{{ department.email }}</a>
+                                        {% else %}
+                                            <span class="text-muted">未设置</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">办公地址：</td>
+                                    <td>{{ department.address|default:"未设置" }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">部门层级：</td>
+                                    <td>
+                                        <span class="badge bg-info">第 {{ department.get_level|add:1 }} 级</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">更新时间：</td>
+                                    <td>{{ department.updated_at|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if department.description %}
+                    <div class="mt-3">
+                        <h6 class="fw-bold">部门描述：</h6>
+                        <p class="text-muted">{{ department.description }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 员工统计 -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="fas fa-users me-2"></i>员工统计</h6>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="row">
+                                <div class="col-6">
+                                    <h3 class="text-primary">{{ employee_count }}</h3>
+                                    <small class="text-muted">直属员工</small>
+                                </div>
+                                <div class="col-6">
+                                    <h3 class="text-info">{{ total_employee_count }}</h3>
+                                    <small class="text-muted">总员工数</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子部门 -->
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0"><i class="fas fa-sitemap me-2"></i>子部门</h6>
+                            <span class="badge bg-secondary">{{ children.count }} 个</span>
+                        </div>
+                        <div class="card-body">
+                            {% if children %}
+                                <div class="list-group list-group-flush">
+                                    {% for child in children %}
+                                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="fas fa-building text-primary me-2"></i>
+                                            <a href="{% url 'departments:detail' child.pk %}">{{ child.name }}</a>
+                                            <small class="text-muted">({{ child.code }})</small>
+                                            {% if child.manager %}
+                                                <span class="badge bg-success ms-2">
+                                                    {{ child.manager.get_full_name }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <span class="badge bg-info">{{ child.get_direct_employee_count }} 人</span>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="text-center py-3 text-muted">
+                                    <i class="fas fa-building fa-2x mb-2"></i>
+                                    <p>暂无子部门</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 部门员工 -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0"><i class="fas fa-users me-2"></i>部门员工</h6>
+                    <a href="{% url 'employees:list' %}?department={{ department.pk }}" class="btn btn-sm btn-outline-primary">
+                        查看全部
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if employees %}
+                        <div class="row">
+                            {% for employee in employees %}
+                            <div class="col-md-3 mb-3">
+                                <div class="card border-light">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-user-circle fa-2x text-primary mb-2"></i>
+                                        <h6 class="card-title mb-1">{{ employee.user.get_full_name }}</h6>
+                                        <small class="text-muted">{{ employee.position|default:"员工" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% if employee_count > 10 %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'employees:list' %}?department={{ department.pk }}" class="btn btn-outline-primary">
+                                查看更多员工 ({{ employee_count }} 人)
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4 text-muted">
+                            <i class="fas fa-users fa-3x mb-3"></i>
+                            <p>该部门暂无员工</p>
+                            <a href="{% url 'employees:create' %}?department={{ department.pk }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> 添加员工
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

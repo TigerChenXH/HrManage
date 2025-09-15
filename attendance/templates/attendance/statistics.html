@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}考勤统计{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-bar me-2"></i>考勤统计报表</h2>
+            
+            <!-- 统计概览 -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary">{{ month_stats.total_employees|default:0 }}</h3>
+                            <p class="text-muted">在职员工</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">{{ month_stats.present_count|default:0 }}</h3>
+                            <p class="text-muted">本月出勤</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning">{{ month_stats.late_count|default:0 }}</h3>
+                            <p class="text-muted">本月迟到</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-danger">{{ month_stats.absent_count|default:0 }}</h3>
+                            <p class="text-muted">本月缺勤</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 部门统计 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-sitemap me-2"></i>部门考勤统计</h5>
+                </div>
+                <div class="card-body">
+                    {% if dept_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>部门名称</th>
+                                    <th>总记录</th>
+                                    <th>出勤</th>
+                                    <th>迟到</th>
+                                    <th>缺勤</th>
+                                    <th>出勤率</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in dept_stats %}
+                                <tr>
+                                    <td>{{ dept.name }}</td>
+                                    <td>{{ dept.total }}</td>
+                                    <td><span class="badge bg-success">{{ dept.present }}</span></td>
+                                    <td><span class="badge bg-warning">{{ dept.late }}</span></td>
+                                    <td><span class="badge bg-danger">{{ dept.absent }}</span></td>
+                                    <td>
+                                        {% if dept.total > 0 %}
+                                            {% widthratio dept.present dept.total 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无部门考勤统计数据</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 每日考勤趋势 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>每日考勤趋势（最近30天）</h5>
+                </div>
+                <div class="card-body">
+                    {% if daily_stats %}
+                    <div id="attendanceChart" style="height: 400px;"></div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无每日考勤趋势数据</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if daily_stats %}
+<script>
+// 初始化考勤趋势图表
+var chartDom = document.getElementById('attendanceChart');
+var myChart = echarts.init(chartDom);
+
+var dates = {{ daily_stats|safe }};
+var dateLabels = dates.map(item => item.date);
+var presentData = dates.map(item => item.present);
+var lateData = dates.map(item => item.late);
+var absentData = dates.map(item => item.absent);
+
+var option = {
+    title: {
+        text: '每日考勤趋势',
+        left: 'center'
+    },
+    tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+            type: 'cross',
+            label: {
+                backgroundColor: '#6a7985'
+            }
+        }
+    },
+    legend: {
+        data: ['出勤', '迟到', '缺勤'],
+        top: 30
+    },
+    toolbox: {
+        feature: {
+            saveAsImage: {
+                title: '保存为图片'
+            }
+        }
+    },
+    grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+    },
+    xAxis: [
+        {
+            type: 'category',
+            boundaryGap: false,
+            data: dateLabels
+        }
+    ],
+    yAxis: [
+        {
+            type: 'value'
+        }
+    ],
+    series: [
+        {
+            name: '出勤',
+            type: 'line',
+            stack: 'Total',
+            areaStyle: {},
+            emphasis: {
+                focus: 'series'
+            },
+            data: presentData,
+            itemStyle: {
+                color: '#28a745'
+            }
+        },
+        {
+            name: '迟到',
+            type: 'line',
+            stack: 'Total',
+            areaStyle: {},
+            emphasis: {
+                focus: 'series'
+            },
+            data: lateData,
+            itemStyle: {
+                color: '#ffc107'
+            }
+        },
+        {
+            name: '缺勤',
+            type: 'line',
+            stack: 'Total',
+            areaStyle: {},
+            emphasis: {
+                focus: 'series'
+            },
+            data: absentData,
+            itemStyle: {
+                color: '#dc3545'
+            }
+        }
+    ]
+};
+
+myChart.setOption(option);
+
+// 响应式设计
+window.addEventListener('resize', function() {
+    myChart.resize();
+});
+</script>
+{% endif %}
+{% endblock %}

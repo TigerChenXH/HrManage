@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}面试反馈{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-comment me-2"></i>面试反馈
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- 面试信息展示 -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">面试信息</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>候选人：</strong>{{ interview.application.candidate.name }}</p>
+                                    <p><strong>邮箱：</strong>{{ interview.application.candidate.email }}</p>
+                                    <p><strong>手机：</strong>{{ interview.application.candidate.phone }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>申请职位：</strong>{{ interview.application.position.title }}</p>
+                                    <p><strong>所属部门：</strong>{{ interview.application.position.department.name }}</p>
+                                    <p><strong>面试轮次：</strong>第{{ interview.round_number }}轮</p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>面试类型：</strong>{{ interview.get_interview_type_display }}</p>
+                                    <p><strong>面试时间：</strong>{{ interview.scheduled_date|date:"Y-m-d" }} {{ interview.scheduled_time|time:"H:i" }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>面试官：</strong>{{ interview.interviewer.user.get_full_name|default:interview.interviewer.user.username }}</p>
+                                    {% if interview.location %}
+                                        <p><strong>面试地点：</strong>{{ interview.location }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 反馈表单 -->
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 面试状态 -->
+                        <div class="mb-3">
+                            <label for="status" class="form-label">面试状态 <span class="text-danger">*</span></label>
+                            <select class="form-control" id="status" name="status" required>
+                                <option value="">请选择状态</option>
+                                <option value="CONFIRMED" {% if interview.status == 'CONFIRMED' %}selected{% endif %}>已确认</option>
+                                <option value="COMPLETED" {% if interview.status == 'COMPLETED' %}selected{% endif %}>已完成</option>
+                                <option value="CANCELLED" {% if interview.status == 'CANCELLED' %}selected{% endif %}>已取消</option>
+                                <option value="NO_SHOW" {% if interview.status == 'NO_SHOW' %}selected{% endif %}>未出席</option>
+                            </select>
+                        </div>
+                        
+                        <!-- 评分部分 -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="technical_score" class="form-label">技术评分</label>
+                                    <select class="form-control" id="technical_score" name="technical_score">
+                                        <option value="">请选择</option>
+                                        {% for i in "12345678910" %}
+                                            <option value="{{ i }}" {% if interview.technical_score == i|add:0 %}selected{% endif %}>{{ i }}分</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">技术能力评分(1-10分)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="communication_score" class="form-label">沟通能力评分</label>
+                                    <select class="form-control" id="communication_score" name="communication_score">
+                                        <option value="">请选择</option>
+                                        {% for i in "12345678910" %}
+                                            <option value="{{ i }}" {% if interview.communication_score == i|add:0 %}selected{% endif %}>{{ i }}分</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">沟通表达评分(1-10分)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="cultural_fit_score" class="form-label">文化匹配评分</label>
+                                    <select class="form-control" id="cultural_fit_score" name="cultural_fit_score">
+                                        <option value="">请选择</option>
+                                        {% for i in "12345678910" %}
+                                            <option value="{{ i }}" {% if interview.cultural_fit_score == i|add:0 %}selected{% endif %}>{{ i }}分</option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="form-text">文化适应性评分(1-10分)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 整体印象 -->
+                        <div class="mb-3">
+                            <label for="overall_impression" class="form-label">整体印象</label>
+                            <select class="form-control" id="overall_impression" name="overall_impression">
+                                <option value="">请选择</option>
+                                <option value="POOR" {% if interview.overall_impression == 'POOR' %}selected{% endif %}>差</option>
+                                <option value="FAIR" {% if interview.overall_impression == 'FAIR' %}selected{% endif %}>一般</option>
+                                <option value="GOOD" {% if interview.overall_impression == 'GOOD' %}selected{% endif %}>好</option>
+                                <option value="EXCELLENT" {% if interview.overall_impression == 'EXCELLENT' %}selected{% endif %}>优秀</option>
+                            </select>
+                        </div>
+                        
+                        <!-- 推荐决定 -->
+                        <div class="mb-3">
+                            <label for="recommendation" class="form-label">推荐决定</label>
+                            <select class="form-control" id="recommendation" name="recommendation">
+                                <option value="">请选择</option>
+                                <option value="HIRE" {% if interview.recommendation == 'HIRE' %}selected{% endif %}>录用</option>
+                                <option value="REJECT" {% if interview.recommendation == 'REJECT' %}selected{% endif %}>拒绝</option>
+                                <option value="PENDING" {% if interview.recommendation == 'PENDING' %}selected{% endif %}>待定</option>
+                            </select>
+                        </div>
+                        
+                        <!-- 面试反馈 -->
+                        <div class="mb-3">
+                            <label for="feedback" class="form-label">面试反馈</label>
+                            <textarea class="form-control" id="feedback" name="feedback" rows="6" 
+                                      placeholder="请详细描述面试情况、候选人表现、优缺点等">{{ interview.feedback }}</textarea>
+                            <div class="form-text">请提供详细的面试反馈，包括候选人的表现、技能水平、沟通能力等</div>
+                        </div>
+                        
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'recruitment:interviews' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> 保存反馈
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 表单验证
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

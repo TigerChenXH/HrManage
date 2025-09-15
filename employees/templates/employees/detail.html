@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ employee.full_name }} - 员工详情{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- 页面标题 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'employees:list' %}">员工管理</a></li>
+                            <li class="breadcrumb-item active">{{ employee.full_name }}</li>
+                        </ol>
+                    </nav>
+                    <h2><i class="fas fa-user me-2"></i>{{ employee.full_name }}</h2>
+                </div>
+                <div>
+                    <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-warning me-2">
+                        <i class="fas fa-edit"></i> 编辑信息
+                    </a>
+                    <a href="{% url 'employees:list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 基本信息 -->
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-id-card me-2"></i>基本信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td class="fw-bold" width="100">工号：</td>
+                                            <td><code>{{ employee.employee_id }}</code></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">姓名：</td>
+                                            <td>{{ employee.full_name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">性别：</td>
+                                            <td>{{ employee.get_gender_display }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">部门：</td>
+                                            <td>
+                                                <a href="{% url 'departments:detail' employee.department.pk %}">
+                                                    {{ employee.department.name }}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">职位：</td>
+                                            <td>{{ employee.position }}</td>
+                                        </tr>
+                                        {% if employee.level %}
+                                        <tr>
+                                            <td class="fw-bold">职级：</td>
+                                            <td>{{ employee.level }}</td>
+                                        </tr>
+                                        {% endif %}
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        {% if employee.manager %}
+                                        <tr>
+                                            <td class="fw-bold" width="100">直属上级：</td>
+                                            <td>
+                                                <a href="{% url 'employees:detail' employee.manager.pk %}">
+                                                    {{ employee.manager.full_name }}
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr>
+                                            <td class="fw-bold">手机号码：</td>
+                                            <td>
+                                                {% if employee.phone %}
+                                                    <a href="tel:{{ employee.phone }}">{{ employee.phone }}</a>
+                                                {% else %}
+                                                    <span class="text-muted">未填写</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">邮箱：</td>
+                                            <td>
+                                                {% if employee.user.email %}
+                                                    <a href="mailto:{{ employee.user.email }}">{{ employee.user.email }}</a>
+                                                {% else %}
+                                                    <span class="text-muted">未填写</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="fw-bold">入职日期：</td>
+                                            <td>{{ employee.hire_date|date:"Y年m月d日" }}</td>
+                                        </tr>
+                                        {% if employee.education %}
+                                        <tr>
+                                            <td class="fw-bold">学历：</td>
+                                            <td>{{ employee.get_education_display }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr>
+                                            <td class="fw-bold">在职状态：</td>
+                                            <td>
+                                                {% if employee.is_active %}
+                                                    <span class="badge bg-success">在职</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">离职</span>
+                                                    {% if employee.leave_date %}
+                                                        <br><small class="text-muted">离职日期：{{ employee.leave_date|date:"Y-m-d" }}</small>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 下属员工 -->
+                    {% if subordinates %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-users me-2"></i>下属员工
+                                <span class="badge bg-primary ms-2">{{ subordinates.count }}</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for subordinate in subordinates %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-user-circle fa-lg text-primary me-2"></i>
+                                        <div>
+                                            <a href="{% url 'employees:detail' subordinate.pk %}" class="text-decoration-none">
+                                                <strong>{{ subordinate.full_name }}</strong>
+                                            </a>
+                                            <br><small class="text-muted">{{ subordinate.position }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- 个人文档 -->
+                    {% if documents %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-file-alt me-2"></i>个人文档
+                                <span class="badge bg-info ms-2">{{ documents.count }}</span>
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>文档名称</th>
+                                            <th>文档类型</th>
+                                            <th>上传时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for doc in documents %}
+                                        <tr>
+                                            <td>{{ doc.name }}</td>
+                                            <td>{{ doc.get_document_type_display }}</td>
+                                            <td>{{ doc.uploaded_at|date:"Y-m-d H:i" }}</td>
+                                            <td>
+                                                <a href="{{ doc.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-download"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- 侧边栏信息 -->
+                <div class="col-md-4">
+                    <!-- 薪资信息 -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-money-bill-wave me-2"></i>薪资信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <td class="fw-bold">基本工资：</td>
+                                    <td class="text-end">¥{{ employee.base_salary|floatformat:2 }}</td>
+                                </tr>
+                                {% if employee.allowance %}
+                                <tr>
+                                    <td class="fw-bold">津贴补助：</td>
+                                    <td class="text-end">¥{{ employee.allowance|floatformat:2 }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if employee.bonus %}
+                                <tr>
+                                    <td class="fw-bold">奖金：</td>
+                                    <td class="text-end">¥{{ employee.bonus|floatformat:2 }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 考勤汇总 -->
+                    {% if attendance_summary %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-clock me-2"></i>本月考勤</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="border-end">
+                                        <h4 class="text-success">{{ attendance_summary.normal_days|default:0 }}</h4>
+                                        <small class="text-muted">正常出勤</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h4 class="text-warning">{{ attendance_summary.late_days|default:0 }}</h4>
+                                    <small class="text-muted">迟到次数</small>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="border-end">
+                                        <h5 class="text-info">{{ attendance_summary.leave_days|default:0 }}</h5>
+                                        <small class="text-muted">请假天数</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h5 class="text-primary">{{ attendance_summary.overtime_hours|default:0 }}</h5>
+                                    <small class="text-muted">加班小时</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- 快速操作 -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-tools me-2"></i>快速操作</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'employees:edit' employee.pk %}" class="btn btn-outline-warning">
+                                    <i class="fas fa-edit"></i> 编辑信息
+                                </a>
+                                {% if employee.is_active %}
+                                <button onclick="showLeaveModal({{ employee.pk }}, '{{ employee.full_name }}')" 
+                                        class="btn btn-outline-danger">
+                                    <i class="fas fa-sign-out-alt"></i> 办理离职
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-outline-info">
+                                    <i class="fas fa-file-pdf"></i> 生成简历
+                                </button>
+                                <button class="btn btn-outline-success">
+                                    <i class="fas fa-envelope"></i> 发送邮件
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 离职确认模态框 -->
+<div class="modal fade" id="leaveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">员工离职</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="leaveForm">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <p>确定要为员工 <strong id="employeeName"></strong> 办理离职手续吗？</p>
+                    <div class="mb-3">
+                        <label for="leaveDate" class="form-label">离职日期</label>
+                        <input type="date" class="form-control" id="leaveDate" name="leave_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="leaveReason" class="form-label">离职原因</label>
+                        <textarea class="form-control" id="leaveReason" name="leave_reason" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-danger">确认离职</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentEmployeeId = null;
+
+function showLeaveModal(employeeId, employeeName) {
+    currentEmployeeId = employeeId;
+    document.getElementById('employeeName').textContent = employeeName;
+    document.getElementById('leaveDate').value = new Date().toISOString().split('T')[0];
+    new bootstrap.Modal(document.getElementById('leaveModal')).show();
+}
+
+document.getElementById('leaveForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch(`/employees/${currentEmployeeId}/deactivate/`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('操作失败，请重试！');
+    });
+    
+    bootstrap.Modal.getInstance(document.getElementById('leaveModal')).hide();
+});
+</script>
+{% endblock %}

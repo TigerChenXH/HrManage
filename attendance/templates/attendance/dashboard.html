@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}考勤管理首页{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>考勤管理首页</h2>
+            
+            {% if no_employee_record %}
+            <!-- 没有员工记录的用户显示提示信息 -->
+            <div class="alert alert-warning mt-4">
+                <h5><i class="fas fa-exclamation-triangle me-2"></i>提示</h5>
+                <p class="mb-0">您的账户尚未关联员工记录，无法使用考勤功能。请联系管理员为您创建员工档案。</p>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-list me-2"></i>考勤管理</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <p class="text-muted">您可以查看考勤记录和统计信息</p>
+                            <a href="{% url 'attendance:records' %}" class="btn btn-primary">
+                                <i class="fas fa-list"></i> 查看考勤记录
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>统计报表</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <p class="text-muted">您可以查看考勤统计信息</p>
+                            <a href="{% url 'attendance:statistics' %}" class="btn btn-info">
+                                <i class="fas fa-chart-bar"></i> 查看统计报表
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% else %}
+            <!-- 有员工记录的用户显示正常考勤功能 -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-clock me-2"></i>今日考勤</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if today_record %}
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <div class="border-end">
+                                        <h6 class="text-muted">签到时间</h6>
+                                        <p class="h5 {% if today_record.is_late %}text-warning{% else %}text-success{% endif %}">
+                                            {% if today_record.check_in_time %}
+                                                {{ today_record.check_in_time|time:"H:i" }}
+                                                {% if today_record.is_late %}<small class="text-warning"><br>迟到</small>{% endif %}
+                                            {% else %}
+                                                <button class="btn btn-success" onclick="checkin()">签到</button>
+                                            {% endif %}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <h6 class="text-muted">签退时间</h6>
+                                    <p class="h5 {% if today_record.is_early_leave %}text-warning{% else %}text-info{% endif %}">
+                                        {% if today_record.check_out_time %}
+                                            {{ today_record.check_out_time|time:"H:i" }}
+                                            {% if today_record.is_early_leave %}<small class="text-warning"><br>早退</small>{% endif %}
+                                        {% else %}
+                                            {% if today_record.check_in_time %}
+                                                <button class="btn btn-danger" onclick="checkout()">签退</button>
+                                            {% else %}
+                                                <span class="text-muted">未签到</span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </p>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <button class="btn btn-success btn-lg w-100" onclick="checkin()">
+                                        <i class="fas fa-sign-in-alt"></i><br>签到
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button class="btn btn-danger btn-lg w-100" onclick="checkout()" disabled>
+                                        <i class="fas fa-sign-out-alt"></i><br>签退
+                                    </button>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>本月统计</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <h6 class="text-muted">出勤</h6>
+                                    <p class="h5 text-success">{{ month_stats.present_days }}</p>
+                                </div>
+                                <div class="col-3">
+                                    <h6 class="text-muted">迟到</h6>
+                                    <p class="h5 text-warning">{{ month_stats.late_days }}</p>
+                                </div>
+                                <div class="col-3">
+                                    <h6 class="text-muted">早退</h6>
+                                    <p class="h5 text-info">{{ month_stats.early_leave_days }}</p>
+                                </div>
+                                <div class="col-3">
+                                    <h6 class="text-muted">请假</h6>
+                                    <p class="h5 text-secondary">{{ month_stats.leave_days }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5><i class="fas fa-calendar-times me-2"></i>请假管理</h5>
+                            <p class="text-muted">申请请假，查看请假记录</p>
+                            <a href="{% url 'attendance:leave_requests' %}" class="btn btn-outline-primary">
+                                查看详情
+                            </a>
+                            {% if pending_leaves > 0 %}
+                            <span class="badge bg-danger ms-2">{{ pending_leaves }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5><i class="fas fa-clock me-2"></i>加班管理</h5>
+                            <p class="text-muted">申请加班，查看加班记录</p>
+                            <a href="{% url 'attendance:overtime_requests' %}" class="btn btn-outline-success">
+                                查看详情
+                            </a>
+                            {% if pending_overtimes > 0 %}
+                            <span class="badge bg-danger ms-2">{{ pending_overtimes }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h5><i class="fas fa-chart-bar me-2"></i>考勤统计</h5>
+                            <p class="text-muted">查看考勤统计报表</p>
+                            <a href="{% url 'attendance:statistics' %}" class="btn btn-outline-info">
+                                查看详情
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not no_employee_record %}
+<script>
+function checkin() {
+    fetch('{% url "attendance:check_in" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            'check_in_time': new Date().toTimeString().slice(0, 5)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        alert('签到失败，请稍后重试');
+    });
+}
+
+function checkout() {
+    fetch('{% url "attendance:check_out" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify({
+            'check_out_time': new Date().toTimeString().slice(0, 5)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        alert('签退失败，请稍后重试');
+    });
+}
+</script>
+{% endif %}
+{% endblock %}

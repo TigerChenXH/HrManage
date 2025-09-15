@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"加班申请" }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>{{ title|default:"加班申请" }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-info-circle me-2"></i>加班申请功能</h6>
+                        <p class="mb-0">您可以在此提交加班申请，申请将自动发送给您的直属上级审批。</p>
+                    </div>
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 加班日期 -->
+                        <div class="mb-3">
+                            {{ form.date.label_tag }}
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.date.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 加班时间 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.start_time.label_tag }}
+                                    {{ form.start_time }}
+                                    {% if form.start_time.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.start_time.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.end_time.label_tag }}
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.end_time.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 加班时长（自动计算） -->
+                        <div class="mb-3">
+                            <label for="hours" class="form-label">加班时长</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="hours" name="hours" readonly step="0.5">
+                                <span class="input-group-text">小时</span>
+                            </div>
+                            <div class="form-text">根据开始和结束时间自动计算</div>
+                        </div>
+                        
+                        <!-- 加班原因 -->
+                        <div class="mb-3">
+                            {{ form.reason.label_tag }}
+                            {{ form.reason }}
+                            {% if form.reason.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.reason.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 全局表单错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'attendance:overtime_requests' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane"></i> 提交申请
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 表单验证
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// 自动计算加班时长
+function calculateHours() {
+    var startTimeInput = document.querySelector('input[name="start_time"]');
+    var endTimeInput = document.querySelector('input[name="end_time"]');
+    var hoursInput = document.getElementById('hours');
+    
+    if (startTimeInput && endTimeInput && hoursInput) {
+        var startTime = startTimeInput.value;
+        var endTime = endTimeInput.value;
+        
+        if (startTime && endTime) {
+            var start = new Date('2000-01-01 ' + startTime);
+            var end = new Date('2000-01-01 ' + endTime);
+            
+            // 如果结束时间早于开始时间，假设跨天
+            if (end <= start) {
+                end.setDate(end.getDate() + 1);
+            }
+            
+            var timeDiff = end.getTime() - start.getTime();
+            var hours = timeDiff / (1000 * 60 * 60);
+            
+            if (hours > 0) {
+                hoursInput.value = hours.toFixed(1);
+            } else {
+                hoursInput.value = '';
+            }
+        }
+    }
+}
+
+// 页面加载完成后绑定事件
+document.addEventListener('DOMContentLoaded', function() {
+    var startTimeInput = document.querySelector('input[name="start_time"]');
+    var endTimeInput = document.querySelector('input[name="end_time"]');
+    
+    if (startTimeInput && endTimeInput) {
+        startTimeInput.addEventListener('change', calculateHours);
+        endTimeInput.addEventListener('change', calculateHours);
+    }
+});
+</script>
+{% endblock %}

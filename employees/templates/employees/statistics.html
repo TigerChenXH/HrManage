@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}员工统计分析{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- 页面标题 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'employees:list' %}">员工管理</a></li>
+                            <li class="breadcrumb-item active">统计分析</li>
+                        </ol>
+                    </nav>
+                    <h2><i class="fas fa-chart-bar me-2"></i>员工统计分析</h2>
+                </div>
+                <div>
+                    <a href="{% url 'employees:list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+            </div>
+
+            <!-- 基础统计卡片 -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3>{{ total_employees }}</h3>
+                                    <p class="mb-0">在职员工总数</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3>{{ total_departments }}</h3>
+                                    <p class="mb-0">活跃部门数</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-building fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3>{{ gender_stats.0.count|add:gender_stats.1.count }}</h3>
+                                    <p class="mb-0">总员工数</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-user-friends fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h3>{{ dept_stats|length }}</h3>
+                                    <p class="mb-0">有员工的部门</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="fas fa-sitemap fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 部门员工分布 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-building me-2"></i>部门员工分布</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if dept_stats %}
+                                <div id="deptChart" style="height: 300px;"></div>
+                                
+                                <!-- 详细列表 -->
+                                <div class="table-responsive mt-3">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>部门名称</th>
+                                                <th class="text-end">员工数量</th>
+                                                <th class="text-end">占比</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for dept in dept_stats %}
+                                            <tr>
+                                                <td>{{ dept.name }}</td>
+                                                <td class="text-end">{{ dept.count }}人</td>
+                                                <td class="text-end">
+                                                    {% widthratio dept.count total_employees 100 %}%
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">暂无部门数据</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性别比例 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-venus-mars me-2"></i>性别比例分布</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if gender_stats %}
+                                <div id="genderChart" style="height: 300px;"></div>
+                                
+                                <!-- 详细数据 -->
+                                <div class="row text-center mt-3">
+                                    <div class="col-6">
+                                        <div class="border-end">
+                                            <h4 class="text-primary">{{ gender_stats.0.count }}</h4>
+                                            <small class="text-muted">{{ gender_stats.0.name }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <h4 class="text-danger">{{ gender_stats.1.count }}</h4>
+                                        <small class="text-muted">{{ gender_stats.1.name }}</small>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">暂无性别数据</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学历分布 -->
+            {% if education_stats %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>学历分布</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div id="educationChart" style="height: 300px;"></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>学历层次</th>
+                                                    <th class="text-end">人数</th>
+                                                    <th class="text-end">占比</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for edu in education_stats %}
+                                                <tr>
+                                                    <td>{{ edu.name }}</td>
+                                                    <td class="text-end">{{ edu.count }}</td>
+                                                    <td class="text-end">
+                                                        {% widthratio edu.count total_employees 100 %}%
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 引入ECharts -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.0/dist/echarts.min.js"></script>
+<script>
+// 部门分布图表
+{% if dept_stats %}
+var deptChart = echarts.init(document.getElementById('deptChart'));
+var deptOption = {
+    tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+            type: 'shadow'
+        }
+    },
+    xAxis: {
+        type: 'category',
+        data: [{% for dept in dept_stats %}'{{ dept.name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        axisLabel: {
+            rotate: 45
+        }
+    },
+    yAxis: {
+        type: 'value'
+    },
+    series: [{
+        data: [{% for dept in dept_stats %}{{ dept.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+        type: 'bar',
+        itemStyle: {
+            color: '#007bff'
+        }
+    }]
+};
+deptChart.setOption(deptOption);
+{% endif %}
+
+// 性别比例图表
+{% if gender_stats %}
+var genderChart = echarts.init(document.getElementById('genderChart'));
+var genderOption = {
+    tooltip: {
+        trigger: 'item'
+    },
+    series: [{
+        type: 'pie',
+        radius: '60%',
+        data: [
+            {% for gender in gender_stats %}
+            {value: {{ gender.count }}, name: '{{ gender.name }}'}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        itemStyle: {
+            color: function(params) {
+                return params.name === '男' ? '#007bff' : '#dc3545';
+            }
+        },
+        emphasis: {
+            itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+            }
+        }
+    }]
+};
+genderChart.setOption(genderOption);
+{% endif %}
+
+// 学历分布图表
+{% if education_stats %}
+var educationChart = echarts.init(document.getElementById('educationChart'));
+var educationOption = {
+    tooltip: {
+        trigger: 'item'
+    },
+    series: [{
+        type: 'pie',
+        radius: ['40%', '70%'],
+        data: [
+            {% for edu in education_stats %}
+            {value: {{ edu.count }}, name: '{{ edu.name }}'}{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        emphasis: {
+            itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+            }
+        }
+    }]
+};
+educationChart.setOption(educationOption);
+{% endif %}
+
+// 响应式图表
+window.addEventListener('resize', function() {
+    {% if dept_stats %}deptChart.resize();{% endif %}
+    {% if gender_stats %}genderChart.resize();{% endif %}
+    {% if education_stats %}educationChart.resize();{% endif %}
+});
+</script>
+{% endblock %}

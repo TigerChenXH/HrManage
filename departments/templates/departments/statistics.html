@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}部门统计{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-pie me-2"></i>部门统计报表</h2>
+            
+            <!-- 统计概览 -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary">{{ total_departments|default:0 }}</h3>
+                            <p class="text-muted">部门总数</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">{{ active_departments|default:0 }}</h3>
+                            <p class="text-muted">活跃部门</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-info">{{ total_employees|default:0 }}</h3>
+                            <p class="text-muted">员工总数</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-warning">{{ avg_employees_per_dept|default:0|floatformat:1 }}</h3>
+                            <p class="text-muted">平均人数</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 部门员工分布 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>各部门员工分布</h5>
+                </div>
+                <div class="card-body">
+                    {% if dept_employee_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>部门名称</th>
+                                    <th>负责人</th>
+                                    <th>员工数量</th>
+                                    <th>活跃员工</th>
+                                    <th>占比</th>
+                                    <th>创建时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept in dept_employee_stats %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'departments:detail' dept.id %}" class="text-decoration-none">
+                                            {{ dept.name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if dept.manager %}
+                                            {{ dept.manager.user.get_full_name|default:dept.manager.user.username }}
+                                        {% else %}
+                                            <span class="text-muted">未指定</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ dept.total_employees }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ dept.active_employees }}</span>
+                                    </td>
+                                    <td>
+                                        {% if total_employees > 0 %}
+                                            {% widthratio dept.total_employees total_employees 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ dept.created_at|date:"Y-m-d" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无部门统计数据</p>
+                        <a href="{% url 'departments:create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 创建部门
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 部门层级分析 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-sitemap me-2"></i>部门层级分析</h5>
+                </div>
+                <div class="card-body">
+                    {% if dept_levels %}
+                    <div class="row">
+                        {% for level in dept_levels %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <h4 class="text-primary">{{ level.count }}</h4>
+                                    <p class="text-muted">{{ level.level }}级部门</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-sitemap fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">暂无层级分析数据</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 员工分布图表 -->
+            {% if dept_employee_stats %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>员工分布图表</h5>
+                </div>
+                <div class="card-body">
+                    <div id="employeeDistributionChart" style="height: 400px;"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if dept_employee_stats %}
+<script>
+// 初始化员工分布图表
+var chartDom = document.getElementById('employeeDistributionChart');
+var myChart = echarts.init(chartDom);
+
+var deptStats = {{ dept_employee_stats|safe }};
+var deptNames = deptStats.map(dept => dept.name);
+var employeeCounts = deptStats.map(dept => dept.total_employees);
+
+var option = {
+    title: {
+        text: '各部门员工分布',
+        left: 'center'
+    },
+    tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+            type: 'shadow'
+        },
+        formatter: function(params) {
+            return params[0].name + '<br/>' +
+                   '员工数量: ' + params[0].value + '人';
+        }
+    },
+    grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '3%',
+        containLabel: true
+    },
+    xAxis: {
+        type: 'category',
+        data: deptNames,
+        axisLabel: {
+            rotate: 45,
+            interval: 0
+        }
+    },
+    yAxis: {
+        type: 'value',
+        name: '员工数量'
+    },
+    series: [
+        {
+            name: '员工数量',
+            type: 'bar',
+            data: employeeCounts,
+            itemStyle: {
+                color: function(params) {
+                    var colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de', '#3ba272', '#fc8452', '#9a60b4'];
+                    return colors[params.dataIndex % colors.length];
+                }
+            },
+            emphasis: {
+                itemStyle: {
+                    shadowBlur: 10,
+                    shadowOffsetX: 0,
+                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+            }
+        }
+    ]
+};
+
+myChart.setOption(option);
+
+// 响应式设计
+window.addEventListener('resize', function() {
+    myChart.resize();
+});
+</script>
+{% endif %}
+{% endblock %}

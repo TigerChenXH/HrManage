@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}导入员工信息{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- 页面标题 -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'employees:list' %}">员工管理</a></li>
+                            <li class="breadcrumb-item active">导入员工</li>
+                        </ol>
+                    </nav>
+                    <h2><i class="fas fa-file-import me-2"></i>导入员工信息</h2>
+                </div>
+                <div>
+                    <a href="{% url 'employees:list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> 返回列表
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- 导入说明 -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>导入说明</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6>文件格式要求：</h6>
+                            <ul class="small">
+                                <li>文件格式：Excel (.xlsx)</li>
+                                <li>第一行必须是表头</li>
+                                <li>工号不能重复</li>
+                                <li>部门名称必须已存在</li>
+                            </ul>
+                            
+                            <h6 class="mt-3">表头格式：</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr class="table-light">
+                                            <th>工号</th>
+                                            <th>姓名</th>
+                                            <th>性别</th>
+                                            <th>部门</th>
+                                            <th>职位</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>E001</td>
+                                            <td>张三</td>
+                                            <td>男</td>
+                                            <td>技术部</td>
+                                            <td>开发工程师</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="alert alert-warning small mt-3">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                导入后，所有员工的默认密码为：<code>123456</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 导入表单 -->
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-upload me-2"></i>选择文件</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                
+                                <div class="mb-4">
+                                    <label for="file" class="form-label">Excel文件 <span class="text-danger">*</span></label>
+                                    <input type="file" class="form-control" id="file" name="file" 
+                                           accept=".xlsx,.xls" required>
+                                    <div class="form-text">请选择Excel格式的员工信息文件</div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="skipErrors" name="skip_errors">
+                                        <label class="form-check-label" for="skipErrors">
+                                            跳过错误行，继续导入其他数据
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'employees:list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> 取消
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-upload"></i> 开始导入
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- 模板下载 -->
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-download me-2"></i>模板下载</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">如果您没有现成的员工数据文件，可以下载我们提供的模板文件进行编辑：</p>
+                            <button type="button" class="btn btn-outline-success" onclick="downloadTemplate()">
+                                <i class="fas fa-file-excel"></i> 下载Excel模板
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadTemplate() {
+    // 创建一个简单的Excel模板
+    const data = [
+        ['工号', '姓名', '性别', '部门', '职位'],
+        ['E001', '张三', '男', '技术部', '开发工程师'],
+        ['E002', '李四', '女', '产品部', '产品经理'],
+        ['E003', '王五', '男', '设计部', 'UI设计师']
+    ];
+    
+    // 这里可以使用JavaScript库生成Excel文件
+    // 暂时用alert提示用户手动创建
+    alert('请根据表格格式创建Excel文件，包含工号、姓名、性别、部门、职位这5列');
+}
+</script>
+{% endblock %}

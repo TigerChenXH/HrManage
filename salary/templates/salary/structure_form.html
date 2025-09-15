@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-layer-group me-2"></i>{{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <!-- 基本信息 -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.name.label_tag }}
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.name.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.code.label_tag }}
+                                    {{ form.code }}
+                                    {% if form.code.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.code.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 薪资比例配置 -->
+                        <h6 class="text-muted mb-3">薪资比例配置</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.base_salary_rate.label_tag }}
+                                    {{ form.base_salary_rate }}
+                                    {% if form.base_salary_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.base_salary_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.performance_rate.label_tag }}
+                                    {{ form.performance_rate }}
+                                    {% if form.performance_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.performance_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    {{ form.allowance_rate.label_tag }}
+                                    {{ form.allowance_rate }}
+                                    {% if form.allowance_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.allowance_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 社保配置 -->
+                        <h6 class="text-muted mb-3">社保公积金比例</h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.pension_rate.label_tag }}
+                                    {{ form.pension_rate }}
+                                    {% if form.pension_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.pension_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.medical_rate.label_tag }}
+                                    {{ form.medical_rate }}
+                                    {% if form.medical_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.medical_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.unemployment_rate.label_tag }}
+                                    {{ form.unemployment_rate }}
+                                    {% if form.unemployment_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.unemployment_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    {{ form.housing_fund_rate.label_tag }}
+                                    {{ form.housing_fund_rate }}
+                                    {% if form.housing_fund_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.housing_fund_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.overtime_hourly_rate.label_tag }}
+                                    {{ form.overtime_hourly_rate }}
+                                    {% if form.overtime_hourly_rate.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.overtime_hourly_rate.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check mt-4">
+                                        {{ form.is_active }}
+                                        {{ form.is_active.label_tag }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.description.label_tag }}
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 全局表单错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'salary:structures' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> 保存
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

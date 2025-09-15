@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"面试安排" }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-tie me-2"></i>{{ title|default:"面试安排" }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>面试安排说明</h6>
+                        <p class="mb-0">请选择求职申请，安排面试时间和面试官。系统将自动通知候选人和面试官。</p>
+                    </div>
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- 求职申请 -->
+                        <div class="mb-3">
+                            {{ form.application.label_tag }}
+                            {{ form.application }}
+                            <div class="form-text">选择需要安排面试的求职申请</div>
+                            {% if form.application.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.application.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 面试信息 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.interview_type.label_tag }}
+                                    {{ form.interview_type }}
+                                    {% if form.interview_type.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.interview_type.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.round_number.label_tag }}
+                                    {{ form.round_number }}
+                                    <div class="form-text">面试轮次</div>
+                                    {% if form.round_number.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.round_number.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间安排 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.scheduled_date.label_tag }}
+                                    {{ form.scheduled_date }}
+                                    {% if form.scheduled_date.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.scheduled_date.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.scheduled_time.label_tag }}
+                                    {{ form.scheduled_time }}
+                                    {% if form.scheduled_time.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.scheduled_time.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 面试官 -->
+                        <div class="mb-3">
+                            {{ form.interviewer.label_tag }}
+                            {{ form.interviewer }}
+                            <div class="form-text">选择主面试官</div>
+                            {% if form.interviewer.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.interviewer.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 地点信息 -->
+                        <div class="mb-3">
+                            {{ form.location.label_tag }}
+                            {{ form.location }}
+                            <div class="form-text">面试地点（现场面试时必填）</div>
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.location.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 会议链接 -->
+                        <div class="mb-3">
+                            {{ form.meeting_link.label_tag }}
+                            {{ form.meeting_link }}
+                            <div class="form-text">在线面试时的会议链接</div>
+                            {% if form.meeting_link.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.meeting_link.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- 全局表单错误 -->
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- 提交按钮 -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'recruitment:interviews' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-calendar-plus"></i> 安排面试
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 表单验证
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// 根据面试类型显示/隐藏相应字段
+document.addEventListener('DOMContentLoaded', function() {
+    var typeField = document.querySelector('select[name="interview_type"]');
+    var locationField = document.querySelector('input[name="location"]').closest('.mb-3');
+    var linkField = document.querySelector('input[name="meeting_link"]').closest('.mb-3');
+    
+    function toggleFields() {
+        var type = typeField.value;
+        if (type === 'ONSITE') {
+            locationField.style.display = 'block';
+            linkField.style.display = 'none';
+        } else if (type === 'VIDEO' || type === 'ONLINE') {
+            locationField.style.display = 'none';
+            linkField.style.display = 'block';
+        } else {
+            locationField.style.display = 'none';
+            linkField.style.display = 'none';
+        }
+    }
+    
+    if (typeField) {
+        typeField.addEventListener('change', toggleFields);
+        toggleFields(); // 初始调用
+    }
+});
+</script>
+{% endblock %}

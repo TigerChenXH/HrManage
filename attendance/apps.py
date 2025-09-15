@@ -1,0 +1,11 @@
+"""
+考勤管理应用配置
+"""
+
+from django.apps import AppConfig
+
+
+class AttendanceConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'attendance'
+    verbose_name = '考勤管理'
