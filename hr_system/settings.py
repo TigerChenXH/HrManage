@@ -15,7 +15,10 @@ SECRET_KEY = 'django-insecure-hr-management-system-change-this-in-production'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*",'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ["*"]
+CSRF_TRUSTED_ORIGINS = [
+    "https://hr.chenxianhu.cn",
+]
 
 # Application definition
 INSTALLED_APPS = [
